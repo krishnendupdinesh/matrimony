@@ -20,7 +20,7 @@ const OTP_LENGTH = 6;
 const AFTER_LOGIN_PATH = "/profile";
 const MOBILE_REGEX = /^[6-9]\d{9}$/;
 
-const FALLBACK_BANNERS: ContentBanner[] = [
+const FALLBACK_HERO_BANNERS: ContentBanner[] = [
   {
     id: "promo-1",
     title: "Find your life partner the trusted Kerala way",
@@ -28,6 +28,7 @@ const FALLBACK_BANNERS: ContentBanner[] = [
     imageUrl: "/images/stories/meera-vishnu.jpg",
     publicId: null,
     link: "/register",
+    placement: "hero",
     active: true,
     sortOrder: 0,
     startAt: null,
@@ -41,6 +42,7 @@ const FALLBACK_BANNERS: ContentBanner[] = [
     imageUrl: "/images/stories/sreejith.jpg",
     publicId: null,
     link: "/plans",
+    placement: "hero",
     active: true,
     sortOrder: 1,
     startAt: null,
@@ -49,12 +51,78 @@ const FALLBACK_BANNERS: ContentBanner[] = [
   },
 ];
 
+const FALLBACK_BOTTOM_BANNERS: ContentBanner[] = [
+  {
+    id: "promo-2",
+    title: "Upgrade to Premium & unlock direct family contact",
+    subtitle: "Connect directly with verified matches across Kerala, India, and abroad. Special festive offers available.",
+    imageUrl: "/images/stories/sreejith.jpg",
+    publicId: null,
+    link: "/plans",
+    placement: "bottom",
+    active: true,
+    sortOrder: 0,
+    startAt: null,
+    endAt: null,
+    createdAt: "",
+  },
+  {
+    id: "promo-3",
+    title: "Dedicated Assisted Matrimony Advisors",
+    subtitle: "Personalised matchmaking support in Malayalam for busy families across Kerala and abroad.",
+    imageUrl: "/images/stories/nimmy.jpg",
+    publicId: null,
+    link: "/help",
+    placement: "bottom",
+    active: true,
+    sortOrder: 1,
+    startAt: null,
+    endAt: null,
+    createdAt: "",
+  },
+];
+
+// Renders either an external <a> (new tab) or internal Next.js <Link> depending on the URL.
+function BannerLink({
+  href,
+  className,
+  ariaLabel,
+  children,
+}: {
+  href: string;
+  className?: string;
+  ariaLabel?: string;
+  children: React.ReactNode;
+}) {
+  const targetUrl = href?.trim() || "/plans";
+  const isExternal = /^https?:\/\//i.test(targetUrl);
+  if (isExternal) {
+    return (
+      <a
+        href={targetUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={ariaLabel}
+        className={className}
+      >
+        {children}
+      </a>
+    );
+  }
+  return (
+    <Link href={targetUrl} aria-label={ariaLabel} className={className}>
+      {children}
+    </Link>
+  );
+}
+
 export default function LoginForm() {
   const router = useRouter();
   const { refresh } = useAuth();
 
-  // Banner carousel state (loads live banners from Admin -> Content -> Banners)
-  const [banners, setBanners] = useState<ContentBanner[]>(FALLBACK_BANNERS);
+  // Banner carousel & bottom ad state (loads live banners from Admin -> Content -> Banners)
+  const [heroBanners, setHeroBanners] = useState<ContentBanner[]>(FALLBACK_HERO_BANNERS);
+  const [bottomBanners, setBottomBanners] = useState<ContentBanner[]>(FALLBACK_BOTTOM_BANNERS);
   const [bannerIdx, setBannerIdx] = useState(0);
 
   // OTP login state
@@ -71,9 +139,15 @@ export default function LoginForm() {
     let active = true;
     apiFetch<{ banners: ContentBanner[] }>("/api/content/banners")
       .then((d) => {
-        if (active && Array.isArray(d.banners) && d.banners.length > 0) {
-          setBanners(d.banners);
+        if (!active || !Array.isArray(d.banners)) return;
+        const liveHero = d.banners.filter((b) => b.placement !== "bottom");
+        const liveBottom = d.banners.filter((b) => b.placement === "bottom");
+        if (liveHero.length > 0) {
+          setHeroBanners(liveHero);
           setBannerIdx(0);
+        }
+        if (liveBottom.length > 0) {
+          setBottomBanners(liveBottom);
         }
       })
       .catch(() => {});
@@ -83,12 +157,12 @@ export default function LoginForm() {
   }, []);
 
   useEffect(() => {
-    if (banners.length <= 1) return;
+    if (heroBanners.length <= 1) return;
     const timer = setInterval(() => {
-      setBannerIdx((i) => (i + 1) % banners.length);
+      setBannerIdx((i) => (i + 1) % heroBanners.length);
     }, 4500);
     return () => clearInterval(timer);
-  }, [banners.length]);
+  }, [heroBanners.length]);
 
   /* ---------------- Step 1: send the OTP ---------------- */
 
@@ -188,7 +262,7 @@ export default function LoginForm() {
   const primaryButtonStyle =
     "w-full rounded-full bg-[#6B1530] px-7 py-3.5 text-base font-medium text-white shadow-xs transition hover:bg-[#55102A] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#6B1530]/25";
 
-  const currentBanner = banners[bannerIdx] || FALLBACK_BANNERS[0];
+  const currentBanner = heroBanners[bannerIdx] || FALLBACK_HERO_BANNERS[0];
 
   return (
     <div className="flex min-h-screen flex-col bg-white text-[#1F171A]">
@@ -224,9 +298,9 @@ export default function LoginForm() {
           {/* Left: Full Advertisement Banner Carousel */}
           <section aria-label="Advertisement banner" className="w-full">
             <div className="relative overflow-hidden rounded-3xl border border-[#EAE6E4] bg-white shadow-[0_10px_30px_rgba(31,23,26,0.06)]">
-              <Link
+              <BannerLink
                 href={currentBanner.link || "/plans"}
-                aria-label={currentBanner.title || "Advertisement"}
+                ariaLabel={currentBanner.title || "Advertisement"}
                 className="relative block aspect-[16/10] w-full overflow-hidden bg-[#FAF1F3]"
               >
                 {currentBanner.imageUrl ? (
@@ -245,14 +319,14 @@ export default function LoginForm() {
                 <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#6B1530] shadow-xs">
                   Ad
                 </span>
-              </Link>
+              </BannerLink>
 
-              {banners.length > 1 && (
+              {heroBanners.length > 1 && (
                 <div className="flex items-center justify-end gap-1.5 border-t border-[#EAE6E4] bg-white px-5 py-2.5">
                   <button
                     type="button"
                     aria-label="Previous banner"
-                    onClick={() => setBannerIdx((i) => (i - 1 + banners.length) % banners.length)}
+                    onClick={() => setBannerIdx((i) => (i - 1 + heroBanners.length) % heroBanners.length)}
                     className="rounded-lg border border-[#EAE6E4] px-2.5 py-1 text-xs font-medium text-[#6E6367] hover:bg-[#FAF1F3] hover:text-[#6B1530]"
                   >
                     ←
@@ -260,7 +334,7 @@ export default function LoginForm() {
                   <button
                     type="button"
                     aria-label="Next banner"
-                    onClick={() => setBannerIdx((i) => (i + 1) % banners.length)}
+                    onClick={() => setBannerIdx((i) => (i + 1) % heroBanners.length)}
                     className="rounded-lg border border-[#EAE6E4] px-2.5 py-1 text-xs font-medium text-[#6E6367] hover:bg-[#FAF1F3] hover:text-[#6B1530]"
                   >
                     →
@@ -411,22 +485,7 @@ export default function LoginForm() {
 
           {/* ============ 2 HORIZONTAL AD SECTIONS UNDERNEATH ============ */}
           <section aria-label="Sponsored advertisements" className="grid gap-6 md:grid-cols-2">
-            {[
-              banners[1] ?? FALLBACK_BANNERS[1],
-              banners[2] ?? {
-                id: "promo-3",
-                title: "Dedicated Assisted Matrimony Advisors",
-                subtitle: "Personalised matchmaking support in Malayalam for busy families across Kerala and abroad.",
-                imageUrl: "/images/stories/nimmy.jpg",
-                publicId: null,
-                link: "/help",
-                active: true,
-                sortOrder: 2,
-                startAt: null,
-                endAt: null,
-                createdAt: "",
-              },
-            ].map((ad, idx) => (
+            {bottomBanners.map((ad, idx) => (
               <div
                 key={`${ad.id}-${idx}`}
                 className="flex flex-col overflow-hidden rounded-2xl border border-[#EAE6E4] bg-white shadow-[0_6px_20px_rgba(31,23,26,0.04)] sm:flex-row"
@@ -456,12 +515,12 @@ export default function LoginForm() {
                     )}
                   </div>
                   <div className="mt-4">
-                    <Link
+                    <BannerLink
                       href={ad.link || "/plans"}
                       className="inline-flex items-center rounded-full border border-[#6B1530] px-4 py-1.5 text-xs font-semibold text-[#6B1530] transition hover:bg-[#FAF1F3]"
                     >
                       Learn more →
-                    </Link>
+                    </BannerLink>
                   </div>
                 </div>
               </div>

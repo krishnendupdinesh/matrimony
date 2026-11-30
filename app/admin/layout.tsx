@@ -4,6 +4,10 @@ import AdminShell from "./AdminShell";
 import "../styles/dashboard.css";
 import "./admin.css";
 
+// Admin section: behind login and loads live data, so skip the
+// instant navigation validation across all /admin/* routes.
+export const instant = false;
+
 export const metadata: Metadata = {
   title: "Sammatham Admin",
   robots: { index: false, follow: false },

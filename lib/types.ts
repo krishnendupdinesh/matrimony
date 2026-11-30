@@ -577,6 +577,7 @@ export interface ContentBanner {
   imageUrl: string;
   publicId: string | null;
   link: string;
+  placement?: "hero" | "bottom";
   active: boolean;
   sortOrder: number;
   startAt: string | null;
