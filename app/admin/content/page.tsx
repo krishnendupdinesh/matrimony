@@ -37,9 +37,11 @@ export default function AdminContentPage() {
   const [bFile, setBFile] = useState<File | null>(null);
 
   // FAQ form
+  const FAQ_CATEGORIES = ["General", "Matches", "Privacy", "Profile", "Payments", "Account", "Safety", "Horoscope", "Other"] as const;
   const [fQuestion, setFQuestion] = useState("");
   const [fAnswer, setFAnswer] = useState("");
-  const [fCategory, setFCategory] = useState("General");
+  const [fCategory, setFCategory] = useState<string>("General");
+  const [fCustomCategory, setFCustomCategory] = useState("");
   const [fOrder, setFOrder] = useState("0");
 
   // Story form
@@ -141,12 +143,14 @@ export default function AdminContentPage() {
     setErr("");
     setMsg("");
     try {
+      const resolvedCategory = fCategory === "Other" ? fCustomCategory.trim() || "General" : fCategory;
       await adminApiFetch("/api/admin/content/faqs", {
         method: "POST",
-        body: { question: fQuestion, answer: fAnswer, category: fCategory, sortOrder: Number(fOrder) || 0 },
+        body: { question: fQuestion, answer: fAnswer, category: resolvedCategory, sortOrder: Number(fOrder) || 0 },
       });
       setFQuestion("");
       setFAnswer("");
+      setFCustomCategory("");
       setFOrder("0");
       setMsg("FAQ created.");
       await loadTab();
@@ -372,7 +376,28 @@ export default function AdminContentPage() {
             <form onSubmit={addFaq} style={{ display: "grid", gap: 10 }}>
               <label className="field"><span>Question</span><input className="ad-input" required value={fQuestion} onChange={(e) => setFQuestion(e.target.value)} /></label>
               <label className="field"><span>Answer</span><textarea className="ad-textarea" required value={fAnswer} onChange={(e) => setFAnswer(e.target.value)} /></label>
-              <label className="field"><span>Category</span><input className="ad-input" value={fCategory} onChange={(e) => setFCategory(e.target.value)} /></label>
+              <label className="field">
+                <span>Category</span>
+                <select className="ad-input" value={fCategory} onChange={(e) => setFCategory(e.target.value)}>
+                  {FAQ_CATEGORIES.map((cat) => (
+                    <option key={cat} value={cat}>
+                      {cat}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {fCategory === "Other" && (
+                <label className="field">
+                  <span>Custom category</span>
+                  <input
+                    className="ad-input"
+                    required
+                    placeholder="Enter category name"
+                    value={fCustomCategory}
+                    onChange={(e) => setFCustomCategory(e.target.value)}
+                  />
+                </label>
+              )}
               <label className="field"><span>Sort order</span><input className="ad-input" type="number" value={fOrder} onChange={(e) => setFOrder(e.target.value)} /></label>
               <button type="submit" className="btn btn--solid">Add FAQ</button>
             </form>

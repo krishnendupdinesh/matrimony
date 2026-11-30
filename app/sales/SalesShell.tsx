@@ -34,6 +34,7 @@ function SalesShellInner({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const [admin, setAdmin] = useState<AdminUser | null>(null);
   const [checkedPath, setCheckedPath] = useState<string | null>(null);
+  const [pendingApprovals, setPendingApprovals] = useState(0);
   const isLogin = path === "/sales/login";
 
   useEffect(() => {
@@ -67,6 +68,39 @@ function SalesShellInner({ children }: { children: React.ReactNode }) {
     [admin],
   );
 
+  // Load and keep pending approvals count fresh for the sidebar badge.
+  useEffect(() => {
+    if (!admin || isLogin) return;
+    const canReview = checkAdminPermission(admin, "verification.review");
+    const canEdit = checkAdminPermission(admin, "profiles.edit");
+    if (!canReview && !canEdit) return;
+
+    let active = true;
+    const fetchCount = async () => {
+      try {
+        const [pRes, eRes] = await Promise.allSettled([
+          canReview ? adminApiFetch<{ profiles: unknown[] }>("/api/admin/approvals") : Promise.resolve({ profiles: [] }),
+          canEdit ? adminApiFetch<{ requests: unknown[] }>("/api/admin/profile-edit-requests") : Promise.resolve({ requests: [] }),
+        ]);
+        if (!active) return;
+        const pCount = pRes.status === "fulfilled" && Array.isArray(pRes.value.profiles) ? pRes.value.profiles.length : 0;
+        const eCount = eRes.status === "fulfilled" && Array.isArray(eRes.value.requests) ? eRes.value.requests.length : 0;
+        setPendingApprovals(pCount + eCount);
+      } catch {
+        // Ignore transient count errors.
+      }
+    };
+
+    fetchCount();
+    const interval = setInterval(fetchCount, 30000);
+    window.addEventListener("admin:approvals-changed", fetchCount);
+    return () => {
+      active = false;
+      clearInterval(interval);
+      window.removeEventListener("admin:approvals-changed", fetchCount);
+    };
+  }, [admin, isLogin, path]);
+
   const logout = async () => {
     await adminApiFetch("/api/admin/logout", { method: "POST" }).catch(() => {});
     setAdmin(null);
@@ -90,7 +124,12 @@ function SalesShellInner({ children }: { children: React.ReactNode }) {
           <nav aria-label="Sales and Support">
             {visibleNav.map((n) => (
               <Link key={n.href} href={n.href} className={path === n.href ? "on" : ""}>
-                {n.label}
+                <span>{n.label}</span>
+                {n.href === "/sales/approvals" && pendingApprovals > 0 && (
+                  <span className="ad__badge" aria-label={`${pendingApprovals} pending approvals`}>
+                    {pendingApprovals > 99 ? "99+" : pendingApprovals}
+                  </span>
+                )}
               </Link>
             ))}
           </nav>

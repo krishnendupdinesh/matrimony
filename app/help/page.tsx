@@ -1,32 +1,59 @@
 "use client";
 // app/help/page.tsx — also handles /help?report=<profileId> (links from profiles and chats)
-import { Suspense, useState, type FormEvent } from "react";
+import { Suspense, useEffect, useState, type FormEvent } from "react";
 import { useSearchParams } from "next/navigation";
 import { apiFetch, ApiError } from "@/lib/api";
 import PageShell from "../components/PageShell";
 
-const FAQ = [
-  [
-    "How do I send or accept an interest?",
-    "Open a profile and press Send interest. Interests you receive appear on the Interests page, where you can accept or decline. Chat opens once an interest is accepted.",
-  ],
-  [
-    "Who can see my phone number and address?",
-    "Your phone number is shown only to premium members after you accept their interest, and your house details only to people you allow. You can change this in Settings.",
-  ],
-  [
-    "Why is my profile or photo not showing yet?",
-    "New profiles and photos are reviewed by our team before they go live. This usually takes a few hours.",
-  ],
-  [
-    "My payment was deducted but my plan is not active.",
-    "Send us the order ID using the form on the right. We will check it and fix it, or refund you.",
-  ],
-  [
-    "How do I get a refund?",
-    "You can ask for a refund within 7 days of buying if you have not used any contact views. See the refund policy for details.",
-  ],
-  ["How do I delete my profile?", "Go to Settings, then Hide or delete profile."],
+type FaqItem = {
+  id: string;
+  question: string;
+  answer: string;
+  category: string;
+};
+
+const FALLBACK_FAQ: FaqItem[] = [
+  {
+    id: "f1",
+    question: "How do I send or accept an interest?",
+    answer:
+      "Open a profile and press Send interest. Interests you receive appear on the Interests page, where you can accept or decline. Chat opens once an interest is accepted.",
+    category: "Matches",
+  },
+  {
+    id: "f2",
+    question: "Who can see my phone number and address?",
+    answer:
+      "Your phone number is shown only to premium members after you accept their interest, and your house details only to people you allow. You can change this in Settings.",
+    category: "Privacy",
+  },
+  {
+    id: "f3",
+    question: "Why is my profile or photo not showing yet?",
+    answer:
+      "New profiles and photos are reviewed by our team before they go live. This usually takes a few hours.",
+    category: "Profile",
+  },
+  {
+    id: "f4",
+    question: "My payment was deducted but my plan is not active.",
+    answer:
+      "Send us the order ID using the form on the right. We will check it and fix it, or refund you.",
+    category: "Payments",
+  },
+  {
+    id: "f5",
+    question: "How do I get a refund?",
+    answer:
+      "You can ask for a refund within 7 days of buying if you have not used any contact views. See the refund policy for details.",
+    category: "Payments",
+  },
+  {
+    id: "f6",
+    question: "How do I delete my profile?",
+    answer: "Go to Settings, then Hide or delete profile.",
+    category: "Account",
+  },
 ];
 
 const TIPS = [
@@ -47,6 +74,8 @@ const TOPICS = [
 
 function HelpInner() {
   const reportId = useSearchParams().get("report") ?? "";
+  const [faqs, setFaqs] = useState<FaqItem[]>([]);
+  const [faqLoading, setFaqLoading] = useState(true);
   const [q, setQ] = useState("");
   const [topic, setTopic] = useState(reportId ? TOPICS[0] : TOPICS[4]);
   const [pid, setPid] = useState(reportId);
@@ -56,7 +85,28 @@ function HelpInner() {
   const [sent, setSent] = useState(false);
   const [sending, setSending] = useState(false);
 
-  const shown = FAQ.filter(([a, b]) => (a + b).toLowerCase().includes(q.toLowerCase()));
+  // Load live FAQs managed in Admin -> Content -> FAQs.
+  useEffect(() => {
+    let active = true;
+    apiFetch<{ faqs: FaqItem[] }>("/api/content/faqs")
+      .then((data) => {
+        if (!active) return;
+        setFaqs(Array.isArray(data.faqs) ? data.faqs : []);
+      })
+      .catch(() => {
+        if (active) setFaqs(FALLBACK_FAQ);
+      })
+      .finally(() => {
+        if (active) setFaqLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const shown = faqs.filter((item) =>
+    `${item.question} ${item.answer} ${item.category}`.toLowerCase().includes(q.toLowerCase()),
+  );
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -117,13 +167,15 @@ function HelpInner() {
               onChange={(e) => setQ(e.target.value)}
             />
             <div>
-              {shown.length === 0 ? (
+              {faqLoading ? (
+                <p className="muted">Loading FAQs…</p>
+              ) : shown.length === 0 ? (
                 <p className="muted">No answers found. Send us your question using the form.</p>
               ) : (
-                shown.map(([a, b]) => (
-                  <details key={a}>
-                    <summary>{a}</summary>
-                    <p>{b}</p>
+                shown.map((item) => (
+                  <details key={item.id}>
+                    <summary>{item.question}</summary>
+                    <p>{item.answer}</p>
                   </details>
                 ))
               )}

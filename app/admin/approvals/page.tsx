@@ -178,6 +178,7 @@ export default function Approvals() {
       setProfiles((prev) => prev.filter((x) => x.id !== id));
       if (detail?.id === id) setDetail(null);
       setMsg(`Approved ${name}'s profile!`);
+      window.dispatchEvent(new Event("admin:approvals-changed"));
     } catch (e: unknown) {
       setErr(e instanceof Error ? e.message : "Could not approve profile.");
     }
@@ -195,6 +196,7 @@ export default function Approvals() {
       setRejectingId(null);
       if (detail?.id === id) setDetail(null);
       setMsg(`Rejected ${name}'s profile.`);
+      window.dispatchEvent(new Event("admin:approvals-changed"));
     } catch (e: unknown) {
       setErr(e instanceof Error ? e.message : "Could not reject profile.");
     }
@@ -211,6 +213,7 @@ export default function Approvals() {
       setEdits((prev) => prev.filter((x) => x.id !== req.id));
       setRejectingId(null);
       setMsg(`${action === "approve" ? "Approved" : "Rejected"} edit request for ${req.memberName}.`);
+      window.dispatchEvent(new Event("admin:approvals-changed"));
     } catch (e: unknown) {
       setErr(e instanceof Error ? e.message : "Could not update edit request.");
     }
@@ -273,7 +276,9 @@ export default function Approvals() {
                       .filter(Boolean)
                       .join(" · ") || "Basic profile"}
                   </p>
-                  <small className="muted">Phone: {p.mobile} · Email: {p.email}</small>
+                  <small className="muted">
+                    Phone: {p.mobile} · Email: {p.email && !p.email.endsWith("@member.sammatham.in") ? p.email : "Not provided"}
+                  </small>
                   {p.about && <p className="muted" style={{ marginTop: 4 }}>{p.about}</p>}
 
                   {rejectingId === p.id && (
@@ -459,7 +464,7 @@ export default function Approvals() {
                       )}
                     </dd>
                   </div>
-                  <div><dt>Email</dt><dd>{detail.email || "—"}</dd></div>
+                  <div><dt>Email</dt><dd>{detail.email && !detail.email.endsWith("@member.sammatham.in") ? detail.email : "Not provided"}</dd></div>
                   <div><dt>State / country</dt><dd>{detail.state || "—"}</dd></div>
                   <div><dt>District</dt><dd>{detail.district || "—"}</dd></div>
                   <div><dt>Place / town</dt><dd>{detail.place || "—"}</dd></div>
