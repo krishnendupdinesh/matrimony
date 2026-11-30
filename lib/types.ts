@@ -263,22 +263,34 @@ export interface ConversationSummary {
   member: {
     id: string;
     name: string;
+    fullName?: string;
     profileCode: string;
+    subtitle?: string;
     avatarUrl: string | null;
     online: boolean;
+    lastSeen?: string | null;
   };
   lastMessage: string | null;
+  lastMessageSenderId?: string | null;
   lastMessageAt: string;
   unreadCount: number;
 }
 
+export type MessageStatus = "sending" | "sent" | "delivered" | "seen" | "failed";
+
 export interface ChatMessage {
   id: string;
+  tempId?: string;
   conversationId: string;
   senderId: string;
+  receiverId?: string | null;
   body: string;
+  status: MessageStatus;
+  deliveredAt?: string | null;
+  seenAt?: string | null;
   readAt: string | null;
   createdAt: string;
+  errorMessage?: string;
 }
 
 export interface NotificationItem {

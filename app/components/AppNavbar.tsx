@@ -8,6 +8,7 @@ import NotificationDrawer from "./NotificationDrawer";
 import ChatWidget from "./ChatWidget";
 import { useAuth } from "./AuthProvider";
 import { useNotifications } from "@/hooks/useNotifications";
+import { useUnreadMessages } from "@/hooks/useChat";
 import { disconnectSocket } from "@/lib/socket";
 
 export type Member = {
@@ -65,9 +66,14 @@ function NavbarInner({ member, name }: NavbarProps) {
     refresh: refreshNotifications,
   } = useNotifications(Boolean(user));
 
+  const { unreadCount: unreadMessages } = useUnreadMessages(
+    Boolean(user && user.status === "approved"),
+    user?.id,
+  );
+
   const displayName = member?.name ?? user?.name ?? name ?? "Member";
-  const unreadMessages = member?.unreadMessages ?? user?.unreadMessages ?? 0;
   const badgeText = unreadCount > 9 ? "9+" : String(unreadCount);
+  const messageBadgeText = unreadMessages > 99 ? "99+" : String(unreadMessages);
 
   async function handleLogout() {
     setLoggingOut(true);
@@ -101,7 +107,7 @@ function NavbarInner({ member, name }: NavbarProps) {
                   className={path === l.href ? "active" : ""}
                 >
                   {l.label}
-                  {badge > 0 ? <span className="sm-dot">{badge}</span> : null}
+                  {badge > 0 ? <span className="sm-dot">{messageBadgeText}</span> : null}
                 </Link>
               );
             })}

@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { apiFetch } from "@/lib/api";
+import { connectSocket, disconnectSocket } from "@/lib/socket";
 import type { AuthUser, MemberStatus } from "@/lib/types";
 
 interface AuthContextValue {
@@ -38,6 +39,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     refresh();
   }, [refresh]);
 
+  // Connect the shared Socket.IO client once an approved member is signed in; disconnect on logout.
+  useEffect(() => {
+    if (user && user.status === "approved") {
+      connectSocket();
+    } else if (!loading) {
+      disconnectSocket();
+    }
+  }, [user, loading]);
+
   // Signs in a member and immediately refreshes their full session summary.
   const login = useCallback(
     async (identifier: string, password: string, remember = true): Promise<AuthUser> => {
@@ -54,8 +64,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [refresh],
   );
 
-  // Signs out the member and clears local auth state.
+  // Signs out the member, disconnects the socket, and clears local auth state.
   const logout = useCallback(async () => {
+    disconnectSocket();
     try {
       await apiFetch("/api/auth/logout", { method: "POST" });
     } finally {
