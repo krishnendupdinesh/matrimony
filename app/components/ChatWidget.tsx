@@ -173,8 +173,8 @@ export default function ChatWidget() {
         onClick={handleToggle}
         aria-expanded={open}
         aria-controls="cw-panel"
-        aria-label={open ? "Close assistant" : "Open Sammatham assistant (drag to move)"}
-        title={open ? "Close assistant (drag to move)" : "Sammatham assistant (drag to move)"}
+        aria-label={open ? "Close assistant" : "Open Manasammatham assistant (drag to move)"}
+        title={open ? "Close assistant (drag to move)" : "Manasammatham assistant (drag to move)"}
       >
         {open ? <span className="cw-fab__x" aria-hidden="true">✕</span> : <BotAvatar size="lg" />}
       </button>
@@ -183,7 +183,7 @@ export default function ChatWidget() {
           <header className="cw__head">
             <div className="cw__who">
               <BotAvatar size="sm" />
-              <div><b>Sammatham assistant</b><small>Answers to common questions</small></div>
+              <div><b>Manasammatham assistant</b><small>Answers to common questions</small></div>
             </div>
             <button type="button" onClick={() => setOpen(false)} aria-label="Close chat">✕</button>
           </header>

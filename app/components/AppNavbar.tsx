@@ -91,9 +91,9 @@ function NavbarInner({ member, name }: NavbarProps) {
     <>
       <header className="sm-nav">
         <div className="sm-nav__inner">
-          <Link href="/dashboard" className="sm-logo" aria-label="Sammatham">
+          <Link href="/dashboard" className="sm-logo" aria-label="Manasammatham">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo-maroon.png" alt="Sammatham" className="sm-logo__img" />
+            <img src="/logo-maroon.png" alt="Manasammatham" className="sm-logo__img" />
           </Link>
 
           <nav className={`sm-links ${menu ? "is-open" : ""}`} aria-label="Main">

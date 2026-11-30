@@ -43,11 +43,11 @@ export const FAQS: Faq[] = [
   { id: "viewers", title: "Who viewed my profile?", keywords: ["viewed", "who viewed", "visitors", "who saw", "profile views"],
     answer: "Your dashboard shows how many people viewed your profile this week. The full list is on the Who viewed me page.", link: { label: "Who viewed me", href: "/viewers" } },
   { id: "support", title: "How do I contact support?", keywords: ["support", "help", "contact us", "customer care", "talk to person", "human", "agent", "complaint", "email", "call"],
-    answer: "You can reach our team through the Help page or at help@sammatham.com. For payment or safety problems, please include your profile ID.", link: { label: "Help page", href: "/help" } },
+    answer: "You can reach our team through the Help page or at help@manasammatham.com. For payment or safety problems, please include your profile ID.", link: { label: "Help page", href: "/help" } },
 ];
 
 export const QUICK = ["How do interests work?", "Plans and prices", "Is my information private?", "How do I report a profile?"];
-export const GREETING = "Hi, I am the Sammatham assistant. Ask me about your profile, interests, plans or safety.";
+export const GREETING = "Hi, I am the Manasammatham assistant. Ask me about your profile, interests, plans or safety.";
 export const FALLBACK = "I am not sure about that one. You can try different words, or our team can help you directly.";
 
 const clean = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}\s']/gu, " ").replace(/\s+/g, " ").trim();

@@ -5,7 +5,7 @@ import "../styles/dashboard.css";
 import "../admin/admin.css";
 
 export const metadata: Metadata = {
-  title: "Sammatham Sales & Support",
+  title: "Manasammatham Sales & Support",
   robots: { index: false, follow: false },
 };
 

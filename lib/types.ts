@@ -100,6 +100,8 @@ export interface OwnProfile {
   smoking: string;
   drinking: string;
   about: string;
+  editedByStaffAt?: string | null;
+  horoscopeUrl?: string | null;
   photos: ProfilePhoto[];
   idVerification: {
     id?: string;

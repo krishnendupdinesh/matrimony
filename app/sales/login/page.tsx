@@ -39,7 +39,7 @@ export default function SalesLogin() {
     <main className="al">
       <div className="card al__box">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logo-maroon.png" alt="Sammatham" className="al__logo" />
+        <img src="/logo-maroon.png" alt="Manasammatham" className="al__logo" />
         <div style={{ textAlign: "center" }}>
           <h1>Sales &amp; Support sign in</h1>
           <p className="muted" style={{ marginTop: 4 }}>Authorised sales &amp; support staff only.</p>
@@ -52,7 +52,7 @@ export default function SalesLogin() {
               type="email"
               autoComplete="username"
               required
-              placeholder="sales@sammatham.in"
+              placeholder="sales@manasammatham.in"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />

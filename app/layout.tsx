@@ -18,7 +18,7 @@ const jost = Jost({
 });
 
 export const metadata: Metadata = {
-  title: "Sammatham | Matrimony for Kerala families",
+  title: "Manasammatham | Matrimony for Kerala families",
   description:
     "Verified profiles, horoscope matching and real people to help. Find a match your whole family will love.",
 };

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import RegisterForm from "./RegisterForm";
 
-const BRAND = "Sammatham"; // keep this the same as on the home page
+const BRAND = "Manasammatham"; // keep this the same as on the home page
 
 export const metadata: Metadata = {
   title: `Create your profile | ${BRAND}`,

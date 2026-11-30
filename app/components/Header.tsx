@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Suspense, useEffect, useRef, useState, type KeyboardEvent } from "react";
 
-const BRAND = "Sammatham";
+const BRAND = "Manasammatham";
 
 type UserStatus = "pending_otp" | "pending_review" | "approved" | "suspended";
 

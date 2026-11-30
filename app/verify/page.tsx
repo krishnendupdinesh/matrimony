@@ -47,7 +47,7 @@ export default function Verify() {
           <Pick label="Your selfie *" hint="No sunglasses, filters or group photos." file={selfie} set={setSelfie} />
           <Pick label="Government ID (optional)" hint="Aadhaar, passport, driving licence or voter ID. Cover the ID number if you prefer." file={id} set={setId} />
           <p className="note">Your selfie and ID are used only to verify you, are never shown to other members, and the ID is deleted after review.</p>
-          <label className="check" style={{ display: "flex", gap: 10, alignItems: "flex-start", fontSize: 14 }}><input type="checkbox" checked={ok} onChange={(e) => setOk(e.target.checked)} style={{ marginTop: 3 }} /> I agree that Sammatham can use these photos to verify my profile.</label>
+          <label className="check" style={{ display: "flex", gap: 10, alignItems: "flex-start", fontSize: 14 }}><input type="checkbox" checked={ok} onChange={(e) => setOk(e.target.checked)} style={{ marginTop: 3 }} /> I agree that Manasammatham can use these photos to verify my profile.</label>
           <div><button className="btn btn--solid btn--inline" disabled={!selfie || !ok} onClick={submit}>Submit for review</button></div>
         </section>)}
     </PageShell>

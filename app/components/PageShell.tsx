@@ -15,9 +15,9 @@ export default function PageShell({ children, narrow, bare }: Props) {
       {bare ? (
         <header className="pgtop-wrap">
           <div className="pgtop">
-            <Link href="/" className="pgtop__logo" aria-label="Sammatham">
+            <Link href="/" className="pgtop__logo" aria-label="Manasammatham">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/logo-maroon.png" alt="Sammatham" className="pgtop__logo-img" />
+              <img src="/logo-maroon.png" alt="Manasammatham" className="pgtop__logo-img" />
             </Link>
             <Link href="/login" className="link">Log in</Link>
           </div>

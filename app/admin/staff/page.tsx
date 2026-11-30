@@ -375,7 +375,7 @@ export default function AdminStaffPage() {
 
             <label className="field">
               <span>Email</span>
-              <input className="ad-input" type="email" required placeholder="staff@sammatham.in" value={email} onChange={(e) => setEmail(e.target.value)} />
+              <input className="ad-input" type="email" required placeholder="staff@manasammatham.in" value={email} onChange={(e) => setEmail(e.target.value)} />
             </label>
 
             <label className="field">

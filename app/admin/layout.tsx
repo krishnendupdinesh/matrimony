@@ -9,7 +9,7 @@ import "./admin.css";
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: "Sammatham Admin",
+  title: "Manasammatham Admin",
   robots: { index: false, follow: false },
 };
 

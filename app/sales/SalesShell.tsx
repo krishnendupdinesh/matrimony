@@ -116,9 +116,9 @@ function SalesShellInner({ children }: { children: React.ReactNode }) {
     <AdminContext.Provider value={ctxValue}>
       <div className="ad">
         <aside className="ad__side">
-          <Link href="/sales" className="ad__logo" aria-label="Sammatham Sales & Support">
+          <Link href="/sales" className="ad__logo" aria-label="Manasammatham Sales & Support">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo-maroon.png" alt="Sammatham" className="ad__logo-img" />
+            <img src="/logo-maroon.png" alt="Manasammatham" className="ad__logo-img" />
             <small>Sales</small>
           </Link>
           <nav aria-label="Sales and Support">

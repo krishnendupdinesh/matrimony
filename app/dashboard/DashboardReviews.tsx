@@ -74,7 +74,7 @@ export default function DashboardReviews({ defaultName = "" }: { defaultName?: s
       <div className="head" style={{ marginBottom: 12 }}>
         <div>
           <h2>Reviews &amp; Success Stories</h2>
-          <p className="muted">Share your experience on Sammatham — featured reviews may be added to our Stories showcase.</p>
+          <p className="muted">Share your experience on Manasammatham — featured reviews may be added to our Stories showcase.</p>
         </div>
         <button
           type="button"
@@ -168,7 +168,7 @@ export default function DashboardReviews({ defaultName = "" }: { defaultName?: s
               required
               minLength={10}
               rows={3}
-              placeholder="Tell us about your experience with Sammatham…"
+              placeholder="Tell us about your experience with Manasammatham…"
               value={comment}
               onChange={(e) => setComment(e.target.value)}
               style={{ padding: "8px 11px", border: "1px solid var(--line)", borderRadius: 8, fontSize: 13, resize: "vertical" }}

@@ -122,9 +122,9 @@ function AdminShellInner({ children }: { children: React.ReactNode }) {
     <AdminContext.Provider value={ctxValue}>
       <div className="ad">
         <aside className="ad__side">
-          <Link href="/admin" className="ad__logo" aria-label="Sammatham Admin">
+          <Link href="/admin" className="ad__logo" aria-label="Manasammatham Admin">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo-maroon.png" alt="Sammatham" className="ad__logo-img" />
+            <img src="/logo-maroon.png" alt="Manasammatham" className="ad__logo-img" />
             <small>Admin</small>
           </Link>
           <nav aria-label="Admin">

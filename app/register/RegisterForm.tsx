@@ -85,7 +85,7 @@ const initial: Form = {
   website: "",
 };
 
-// Shared input class matching the existing Sammatham register styling.
+// Shared input class matching the existing Manasammatham register styling.
 function inputClass(hasError: boolean) {
   const base =
     "w-full rounded-xl border bg-white px-4 py-3 text-base text-[var(--wine-deep)] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[var(--gold)]";
@@ -315,7 +315,7 @@ export default function RegisterForm() {
         <h2 className="font-display text-3xl">Thank you, your profile is pending approval</h2>
         <p className="text-sm leading-relaxed text-black/70">
           Your account and photos have been submitted. Our team reviews every new profile to keep
-          Sammatham safe for families. You can add more details to your profile while you wait.
+          Manasammatham safe for families. You can add more details to your profile while you wait.
         </p>
         <div className="flex flex-col gap-3 pt-2 sm:flex-row">
           <Link

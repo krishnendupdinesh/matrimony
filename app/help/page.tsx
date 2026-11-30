@@ -184,7 +184,7 @@ function HelpInner() {
 
           <section className="card stack">
             <div className="pg-card-hd">
-              <h2>Stay safe on Sammatham</h2>
+              <h2>Stay safe on Manasammatham</h2>
               <p>Simple precautions for you and your family while connecting with matches.</p>
             </div>
             <ol className="tips-grid">
@@ -269,7 +269,7 @@ function HelpInner() {
                 <button className="btn btn--solid btn--inline" disabled={sending}>
                   {sending ? "Sending…" : "Send message"}
                 </button>
-                <span className="muted">Or email help@sammatham.com</span>
+                <span className="muted">Or email help@manasammatham.com</span>
               </div>
             </form>
           )}

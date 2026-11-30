@@ -24,7 +24,7 @@ export default function TrustSection() {
     <section className="bg-[var(--wine-deep)] py-24">
       <div className={`${container} grid gap-12 lg:grid-cols-[1fr_1.4fr]`}>
         <h2 className="font-display text-4xl leading-tight sm:text-5xl">
-          Marriage is a family decision. We built Sammatham for families.
+          Marriage is a family decision. We built Manasammatham for families.
         </h2>
 
         <ul className="divide-y divide-white/15 border-y border-white/15">

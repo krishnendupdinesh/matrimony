@@ -54,7 +54,7 @@ const INTERVAL = 3500;
 function mapApiStory(s: ContentStory): StoryCard {
   const dateLabel = s.weddingDate
     ? `Married ${new Date(s.weddingDate).toLocaleDateString("en-IN", { month: "short", year: "numeric" })}`
-    : "Verified Sammatham story";
+    : "Verified Manasammatham story";
   return {
     id: s.id,
     quote: s.story,

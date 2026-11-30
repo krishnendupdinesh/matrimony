@@ -9,7 +9,7 @@ import { useAuth } from "../components/AuthProvider";
 
 /* =====================================================================
    LOGIN PAGE — Kerala Matrimony-inspired white & maroon layout
-   - Clean white header with Sammatham logo
+   - Clean white header with Manasammatham logo
    - Left: Live Advertisement / Promotional Banner carousel (GET /api/content/banners)
    - Right: 2-step Mobile OTP sign-in card (demo OTP: 123456)
    - Clean white & maroon footer
@@ -269,9 +269,9 @@ export default function LoginForm() {
       {/* ============ HEADER ============ */}
       <header className="sticky top-0 z-30 border-b border-[#EAE6E4] bg-white/95 backdrop-blur">
         <div className="mx-auto flex h-16 w-full max-w-[1440px] items-center justify-between px-4 sm:px-6 lg:px-8">
-          <Link href="/" className="inline-flex items-center gap-2.5" aria-label="Sammatham">
+          <Link href="/" className="inline-flex items-center gap-2.5" aria-label="Manasammatham">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo-maroon.png" alt="Sammatham" className="h-11 w-auto" />
+            <img src="/logo-maroon.png" alt="Manasammatham" className="h-11 w-auto" />
           </Link>
 
           <nav className="flex items-center gap-4 text-sm sm:gap-6">
@@ -348,7 +348,7 @@ export default function LoginForm() {
           <div className="w-full rounded-3xl border border-[#EAE6E4] bg-white p-7 shadow-[0_12px_36px_rgba(107,21,48,0.08)] sm:p-9">
             <div className="mb-6 text-center">
               <h1 className="text-2xl font-semibold tracking-tight text-[#1F171A]">
-                Welcome to Sammatham
+                Welcome to Manasammatham
               </h1>
               <p className="mt-1 text-sm text-[#6E6367]">
                 {step === "details"
@@ -500,7 +500,7 @@ export default function LoginForm() {
                     />
                   ) : (
                     <div className="flex h-full w-full items-center justify-center bg-[#6B1530] text-sm font-semibold text-white">
-                      Sammatham
+                      Manasammatham
                     </div>
                   )}
                   {/* <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#6B1530]">
@@ -533,9 +533,9 @@ export default function LoginForm() {
       <footer className="mt-auto border-t border-[#EAE6E4] bg-white pb-7 pt-10 text-[#1F171A]">
         <div className="mx-auto grid w-full max-w-[1400px] grid-cols-2 gap-6 px-4 md:grid-cols-[1.5fr_1fr_1fr_1fr] md:gap-8">
           <div className="col-span-2 md:col-span-1">
-            <Link href="/" className="inline-flex items-center" aria-label="Sammatham">
+            <Link href="/" className="inline-flex items-center" aria-label="Manasammatham">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/logo-maroon.png" alt="Sammatham" className="block h-[54px] w-auto" />
+              <img src="/logo-maroon.png" alt="Manasammatham" className="block h-[54px] w-auto" />
             </Link>
             <p className="mt-2.5 max-w-[280px] text-[12.5px] leading-[1.55] text-[#6E6367]">
               Verified profiles and real people to help, for Kerala families at home and abroad.
@@ -574,7 +574,7 @@ export default function LoginForm() {
         </div>
 
         <p className="mx-auto mt-8 max-w-[1400px] px-4 text-[12px] text-[#6E6367]">
-          © 2026 Sammatham. All rights reserved.
+          © 2026 Manasammatham. All rights reserved.
         </p>
       </footer>
     </div>

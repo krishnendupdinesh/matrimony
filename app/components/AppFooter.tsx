@@ -36,9 +36,9 @@ export default function AppFooter() {
     <footer className="sm-foot">
       <div className="sm-foot__inner">
         <div className="sm-foot__brand">
-          <Link href="/dashboard" className="sm-foot__logo" aria-label="Sammatham">
+          <Link href="/dashboard" className="sm-foot__logo" aria-label="Manasammatham">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo-maroon.png" alt="Sammatham" className="sm-foot__logo-img" />
+            <img src="/logo-maroon.png" alt="Manasammatham" className="sm-foot__logo-img" />
           </Link>
           <p className="muted">
             Verified profiles and real people to help, for Kerala families at home and abroad.
@@ -59,7 +59,7 @@ export default function AppFooter() {
         ))}
       </div>
 
-      <p className="sm-foot__copy">© 2026 Sammatham. All rights reserved.</p>
+      <p className="sm-foot__copy">© 2026 Manasammatham. All rights reserved.</p>
     </footer>
   );
 }

@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-const BRAND = "Sammatham"; // keep this the same everywhere
+const BRAND = "Manasammatham"; // keep this the same everywhere
 const COPYRIGHT_YEAR = 2026; // fixed value: new Date() is not allowed during prerender with cacheComponents
 
 const footerColumns = [

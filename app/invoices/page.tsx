@@ -43,7 +43,7 @@ async function loadLogoJpeg(): Promise<{ bytes: Uint8Array; w: number; h: number
   }
 }
 
-/** Builds a clean, valid PDF 1.4 GST invoice with the real Sammatham logo embedded. */
+/** Builds a clean, valid PDF 1.4 GST invoice with the real Manasammatham logo embedded. */
 function buildInvoicePdf(inv: Inv, logo: { bytes: Uint8Array; w: number; h: number } | null): Blob {
   const esc = (s: string) => s.replace(/[^\x20-\x7E]/g, "-").replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
   const taxable = +(inv.amount / 1.18).toFixed(2);
@@ -66,7 +66,7 @@ function buildInvoicePdf(inv: Inv, logo: { bytes: Uint8Array; w: number; h: numb
     const drawW = +(drawH * (logo.w / logo.h)).toFixed(2);
     cmds.push(`q ${drawW} 0 0 ${drawH} 48 753 cm /Im1 Do Q`);
   } else {
-    text(48, 796, "SAMMATHAM", 22, true, "1 1 1");
+    text(48, 796, "MANASAMMATHAM", 22, true, "1 1 1");
     text(48, 776, "Find Your Life Partner", 9.5, false, "0.96 0.86 0.89");
   }
   text(435, 798, "TAX INVOICE", 16, true, "1 1 1");
@@ -76,7 +76,7 @@ function buildInvoicePdf(inv: Inv, logo: { bytes: Uint8Array; w: number; h: numb
   rect(48, 644, 499, 74, "0.98 0.95 0.96");
   text(64, 696, "Billed To", 9, true, "0.43 0.39 0.40");
   text(64, 680, "Krishnendu (Member)", 12, true);
-  text(64, 662, "Sammatham Registered Account", 10, false, "0.43 0.39 0.40");
+  text(64, 662, "Manasammatham Registered Account", 10, false, "0.43 0.39 0.40");
 
   text(340, 696, "Invoice / Order ID:", 9.5, true, "0.43 0.39 0.40");
   text(448, 696, inv.id, 10, true);
@@ -92,7 +92,7 @@ function buildInvoicePdf(inv: Inv, logo: { bytes: Uint8Array; w: number; h: numb
   text(440, 602, "Amount (INR)", 10, true, "1 1 1");
 
   // Item row
-  text(64, 566, `Sammatham Membership - ${inv.plan}`, 11, true);
+  text(64, 566, `Manasammatham Membership - ${inv.plan}`, 11, true);
   text(64, 550, "Non-recurring membership plan (does not auto-renew)", 9.5, false, "0.43 0.39 0.40");
   text(324, 566, "1", 11, false);
   text(440, 566, rs(taxable), 11, false);
@@ -111,9 +111,9 @@ function buildInvoicePdf(inv: Inv, logo: { bytes: Uint8Array; w: number; h: numb
 
   // Footer note
   line(48, 120, 547, 120);
-  text(48, 98, "Thank you for choosing Sammatham.", 10.5, true, "0.4196 0.0824 0.1882");
+  text(48, 98, "Thank you for choosing Manasammatham.", 10.5, true, "0.4196 0.0824 0.1882");
   text(48, 82, "This is a computer-generated invoice and does not require a physical signature.", 9, false, "0.43 0.39 0.40");
-  text(48, 68, "Support: help@sammatham.com  |  https://sammatham.com", 9, false, "0.43 0.39 0.40");
+  text(48, 68, "Support: help@manasammatham.com  |  https://manasammatham.com", 9, false, "0.43 0.39 0.40");
 
   const enc = new TextEncoder();
   const streamBytes = enc.encode(cmds.join("\n"));
@@ -161,7 +161,7 @@ async function downloadInvoice(inv: Inv) {
   const url = URL.createObjectURL(buildInvoicePdf(inv, logo));
   const a = document.createElement("a");
   a.href = url;
-  a.download = `Sammatham-Invoice-${inv.id}.pdf`;
+  a.download = `Manasammatham-Invoice-${inv.id}.pdf`;
   document.body.appendChild(a);
   a.click();
   a.remove();

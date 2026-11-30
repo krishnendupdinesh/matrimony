@@ -2,22 +2,58 @@
 // app/admin/members/page.tsx — member directory with masked phones, reveal-phone, and permission-gated actions.
 import { useCallback, useEffect, useState } from "react";
 import { adminApiFetch } from "@/lib/api";
-import type { AdminMember, Pagination } from "@/lib/types";
+import type { AdminMember, Pagination, PartnerPreferences, ProfilePhoto } from "@/lib/types";
 import { useAdmin } from "../AdminContext";
+import AdminEditProfileTab from "../AdminEditProfileTab";
 import { Badge } from "../ui";
 
 type MemberDetailData = AdminMember & {
   profileFor?: string;
   heightCm?: number | null;
+  bodyType?: string;
   maritalStatus?: string;
   motherTongue?: string;
   state?: string;
   place?: string;
+  pincode?: string;
+  houseName?: string;
+  landmark?: string;
+  mapLink?: string;
+  addressVisibility?: string;
+  subCommunity?: string;
   education?: string;
+  college?: string;
   occupation?: string;
+  employer?: string;
+  income?: string;
+  workLocation?: string;
+  fatherOccupation?: string;
+  motherOccupation?: string;
+  siblings?: string;
+  familyType?: string;
+  familyStatus?: string;
+  star?: string;
+  rasi?: string;
+  dosham?: string;
+  timeOfBirth?: string;
+  placeOfBirth?: string;
+  diet?: string;
+  smoking?: string;
+  drinking?: string;
   about?: string;
   doNotCall?: boolean;
   doNotCallReason?: string | null;
+  editedByStaffAt?: string | null;
+  horoscopeUrl?: string | null;
+  photos?: ProfilePhoto[];
+  idVerification?: { id?: string; status: string; reviewedAt?: string | null };
+  partnerPreferences?: PartnerPreferences;
+  pendingEditRequests?: Array<{
+    id: string;
+    changes: Record<string, { before: string; after: string }>;
+    status: string;
+    createdAt: string;
+  }>;
 };
 
 function fmtDate(iso?: string) {
@@ -30,6 +66,7 @@ function fmtDate(iso?: string) {
 export default function Members() {
   const { hasPermission, isSuperAdmin } = useAdmin();
   const canView = hasPermission("profiles.view");
+  const canEdit = hasPermission("profiles.edit");
   const canSuspend = hasPermission("profiles.suspend");
   const canReveal = hasPermission("profiles.view") || hasPermission("calls.manage");
 
@@ -44,6 +81,7 @@ export default function Members() {
   const [err, setErr] = useState("");
 
   const [selected, setSelected] = useState<MemberDetailData | null>(null);
+  const [detailTab, setDetailTab] = useState<"overview" | "edit">("overview");
   const [revealedPhone, setRevealedPhone] = useState<string | null>(null);
 
   const loadMembers = useCallback(async () => {
@@ -71,8 +109,9 @@ export default function Members() {
     loadMembers();
   }, [loadMembers]);
 
-  const openDetail = async (id: string) => {
+  const openDetail = async (id: string, tab: "overview" | "edit" = "overview") => {
     setRevealedPhone(null);
+    setDetailTab(tab);
     setErr("");
     try {
       const data = await adminApiFetch<{ member: MemberDetailData }>(`/api/admin/members/${id}`);
@@ -275,51 +314,84 @@ export default function Members() {
               {selected.doNotCall && <span className="bdg bdg--bad">Do Not Call</span>}
             </div>
 
-            <dl className="ad-dl">
-              <div>
-                <dt>Mobile</dt>
-                <dd>
-                  {revealedPhone ? (
-                    <a href={`tel:${revealedPhone}`} className="link">{revealedPhone}</a>
-                  ) : (
-                    <>
-                      <code>{selected.mobile}</code>{" "}
-                      {canReveal && (
-                        <button type="button" className="btn btn--outline btn--sm" onClick={() => revealPhone(selected.id)}>
-                          Reveal
-                        </button>
-                      )}
-                    </>
-                  )}
-                </dd>
-              </div>
-              <div><dt>Email</dt><dd>{selected.email && !selected.email.endsWith("@member.sammatham.in") ? selected.email : "Not provided"}</dd></div>
-              <div><dt>Gender</dt><dd>{selected.gender}</dd></div>
-              <div><dt>Religion / Community</dt><dd>{selected.religion}{selected.community ? ` · ${selected.community}` : ""}</dd></div>
-              <div><dt>Location</dt><dd>{[selected.place, selected.district, selected.state].filter(Boolean).join(", ") || "—"}</dd></div>
-              <div><dt>Education</dt><dd>{selected.education || "—"}</dd></div>
-              <div><dt>Occupation</dt><dd>{selected.occupation || "—"}</dd></div>
-            </dl>
-
-            {selected.about && (
-              <div className="ad-bio" style={{ marginTop: 0 }}>
-                <small className="muted">About</small>
-                <p>{selected.about}</p>
+            {canEdit && (
+              <div className="tabs" style={{ marginBottom: 14 }}>
+                <button
+                  type="button"
+                  className={detailTab === "overview" ? "on" : ""}
+                  onClick={() => setDetailTab("overview")}
+                >
+                  Overview
+                </button>
+                <button
+                  type="button"
+                  className={detailTab === "edit" ? "on" : ""}
+                  onClick={() => setDetailTab("edit")}
+                >
+                  Edit Profile
+                </button>
               </div>
             )}
 
-            <div className="ad-drawer__foot">
-              {canSuspend && (
-                <button type="button" className="btn btn--outline" onClick={() => toggleSuspend(selected)}>
-                  {selected.status === "suspended" ? "Unsuspend" : "Suspend"}
-                </button>
-              )}
-              {isSuperAdmin && (
-                <button type="button" className="btn btn--danger" onClick={() => removeMember(selected)}>
-                  Delete permanently
-                </button>
-              )}
-            </div>
+            {detailTab === "edit" && canEdit ? (
+              <AdminEditProfileTab
+                key={selected.id + (selected.editedByStaffAt || "") + (selected.photos?.length || 0)}
+                member={selected}
+                isSuperAdmin={isSuperAdmin}
+                onSaved={async () => {
+                  await openDetail(selected.id, "edit");
+                  await loadMembers();
+                }}
+              />
+            ) : (
+              <>
+                <dl className="ad-dl">
+                  <div>
+                    <dt>Mobile</dt>
+                    <dd>
+                      {revealedPhone ? (
+                        <a href={`tel:${revealedPhone}`} className="link">{revealedPhone}</a>
+                      ) : (
+                        <>
+                          <code>{selected.mobile}</code>{" "}
+                          {canReveal && (
+                            <button type="button" className="btn btn--outline btn--sm" onClick={() => revealPhone(selected.id)}>
+                              Reveal
+                            </button>
+                          )}
+                        </>
+                      )}
+                    </dd>
+                  </div>
+                  <div><dt>Email</dt><dd>{selected.email && !selected.email.endsWith("@member.sammatham.in") ? selected.email : "Not provided"}</dd></div>
+                  <div><dt>Gender</dt><dd>{selected.gender}</dd></div>
+                  <div><dt>Religion / Community</dt><dd>{selected.religion}{selected.community ? ` · ${selected.community}` : ""}</dd></div>
+                  <div><dt>Location</dt><dd>{[selected.place, selected.district, selected.state].filter(Boolean).join(", ") || "—"}</dd></div>
+                  <div><dt>Education</dt><dd>{selected.education || "—"}</dd></div>
+                  <div><dt>Occupation</dt><dd>{selected.occupation || "—"}</dd></div>
+                </dl>
+
+                {selected.about && (
+                  <div className="ad-bio" style={{ marginTop: 0 }}>
+                    <small className="muted">About</small>
+                    <p>{selected.about}</p>
+                  </div>
+                )}
+
+                <div className="ad-drawer__foot">
+                  {canSuspend && (
+                    <button type="button" className="btn btn--outline" onClick={() => toggleSuspend(selected)}>
+                      {selected.status === "suspended" ? "Unsuspend" : "Suspend"}
+                    </button>
+                  )}
+                  {isSuperAdmin && (
+                    <button type="button" className="btn btn--danger" onClick={() => removeMember(selected)}>
+                      Delete permanently
+                    </button>
+                  )}
+                </div>
+              </>
+            )}
           </aside>
         </div>
       )}

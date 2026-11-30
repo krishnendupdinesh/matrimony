@@ -50,7 +50,7 @@ export default function RouteGuard({ children, requireApproved = false }: RouteG
       <section className="card stack" style={{ maxWidth: 520, margin: "32px auto", textAlign: "center" }}>
         <h1 className="pg__h" style={{ fontSize: 28 }}>Profile waiting for approval</h1>
         <p className="muted">
-          Thank you for registering with Sammatham. Our team is reviewing your profile and photos. Once approved, you can browse matches, send interests, and message members.
+          Thank you for registering with Manasammatham. Our team is reviewing your profile and photos. Once approved, you can browse matches, send interests, and message members.
         </p>
         <div className="row" style={{ justifyContent: "center", gap: 12 }}>
           <Link href="/profile" className="btn btn--solid">Complete my profile</Link>

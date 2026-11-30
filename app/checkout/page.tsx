@@ -170,7 +170,7 @@ function Checkout() {
             <button className="btn btn--solid btn--block co__pay" disabled={phase === "processing"}>
               {phase === "processing" ? "Processing payment…" : phase === "failed" ? `Try again · ${inr(total)}` : `Pay ${inr(total)}`}
             </button>
-            <ul className="co__trust"><li>Secure, encrypted payment</li><li>7-day refund if unused</li><li>Support: help@sammatham.com</li></ul>
+            <ul className="co__trust"><li>Secure, encrypted payment</li><li>7-day refund if unused</li><li>Support: help@manasammatham.com</li></ul>
           </div>
         </aside>
       </form>
