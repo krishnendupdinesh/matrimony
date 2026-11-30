@@ -44,6 +44,21 @@ function inTab(item: DirectionalInterest, tab: TabId): boolean {
   return item.direction === tab && item.status === "pending";
 }
 
+function getTabItems(items: DirectionalInterest[], tab: TabId): DirectionalInterest[] {
+  const filtered = items
+    .filter((i) => inTab(i, tab))
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+
+  // Deduplicate Accepted tab by member ID so mutual interests never show the same person twice.
+  if (tab !== "accepted") return filtered;
+  const seen = new Set<string>();
+  return filtered.filter((i) => {
+    if (seen.has(i.member.id)) return false;
+    seen.add(i.member.id);
+    return true;
+  });
+}
+
 export default function InterestsPage() {
   const router = useRouter();
   const { user, loading: authLoading } = useAuth();
@@ -95,15 +110,9 @@ export default function InterestsPage() {
     loadInterests();
   }, [loadInterests]);
 
-  const shown = useMemo(
-    () =>
-      items
-        .filter((i) => inTab(i, tab))
-        .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()),
-    [items, tab],
-  );
+  const shown = useMemo(() => getTabItems(items, tab), [items, tab]);
 
-  const count = (t: TabId) => items.filter((i) => inTab(i, t)).length;
+  const count = (t: TabId) => getTabItems(items, t).length;
 
   const respond = async (item: DirectionalInterest, action: "accept" | "decline" | "withdraw") => {
     try {
