@@ -15,12 +15,52 @@ import {
 } from "../components/profile/ProfileFormSections";
 import "../profile/profile.css";
 
-export interface AdminEditableMember {
+// Type alias with explicit optional profile fields instead of a loose index signature,
+// so interface-backed member types (like MemberDetailData) are assignable without casts.
+export type AdminEditableMember = {
   id: string;
   name: string;
   profileCode?: string;
   mobile: string;
   email: string;
+  gender?: string;
+  dob?: string;
+  profileFor?: string;
+  heightCm?: number | null;
+  bodyType?: string;
+  maritalStatus?: string;
+  motherTongue?: string;
+  state?: string;
+  district?: string;
+  place?: string;
+  pincode?: string;
+  houseName?: string;
+  landmark?: string;
+  mapLink?: string;
+  addressVisibility?: string;
+  religion?: string;
+  community?: string;
+  subCommunity?: string;
+  education?: string;
+  college?: string;
+  occupation?: string;
+  employer?: string;
+  income?: string;
+  workLocation?: string;
+  fatherOccupation?: string;
+  motherOccupation?: string;
+  siblings?: string;
+  familyType?: string;
+  familyStatus?: string;
+  star?: string;
+  rasi?: string;
+  dosham?: string;
+  timeOfBirth?: string;
+  placeOfBirth?: string;
+  diet?: string;
+  smoking?: string;
+  drinking?: string;
+  about?: string;
   editedByStaffAt?: string | null;
   horoscopeUrl?: string | null;
   photos?: ProfilePhoto[];
@@ -32,8 +72,7 @@ export interface AdminEditableMember {
     status: string;
     createdAt: string;
   }>;
-  [key: string]: unknown;
-}
+};
 
 interface AdminEditProfileTabProps {
   member: AdminEditableMember;
@@ -46,10 +85,8 @@ export default function AdminEditProfileTab({
   isSuperAdmin,
   onSaved,
 }: AdminEditProfileTabProps) {
-  const initialForm = useMemo(
-    () => apiProfileToForm(member as Record<string, unknown>),
-    [member],
-  );
+  // AdminEditableMember is a type alias, so it fits Record<string, unknown> directly.
+  const initialForm = useMemo(() => apiProfileToForm(member), [member]);
   const initialPrefs = useMemo<PartnerPreferences>(
     () => ({ ...INITIAL_PREFERENCES, ...(member.partnerPreferences || {}) }),
     [member],
