@@ -48,7 +48,15 @@ interface MemberDetail {
   isShortlisted: boolean;
   interest: { id: string; status: string; direction: "sent" | "received" } | null;
   contactUnlocked: boolean;
-  horoscope: { score: number; maxScore: number; verdict: string } | null;
+  horoscope: {
+    available?: boolean;
+    message?: string;
+    total?: number | null;
+    max?: number;
+    score?: number;
+    maxScore?: number;
+    verdict: string | null;
+  } | null;
   contact: {
     mobile: string;
     email: string;
@@ -193,7 +201,10 @@ function ViewProfileContent() {
     }
   };
 
-  const score = member.horoscope?.score ?? 0;
+  // Backend returns { available, total, max, verdict } from calculatePorutham.
+  const score = member.horoscope?.total ?? member.horoscope?.score ?? 0;
+  const maxScore = member.horoscope?.max ?? member.horoscope?.maxScore ?? 10;
+  const horoscopeAvailable = member.horoscope ? member.horoscope.available !== false && member.horoscope.total !== null : false;
 
   return (
     <main className="vp">
@@ -424,14 +435,24 @@ function ViewProfileContent() {
           {member.horoscope && (
             <div className="card vmatch">
               <h2>Horoscope match</h2>
-              <div className="vmatch__score">
-                <b>{score}/10</b>
-                <span className="muted">{member.horoscope.verdict || "porutham"}</span>
-              </div>
-              <div className="bar">
-                <i style={{ width: `${score * 10}%` }} />
-              </div>
-              <Link href="/horoscope" className="link">
+              {horoscopeAvailable ? (
+                <>
+                  <div className="vmatch__score">
+                    <b>
+                      {score}/{maxScore}
+                    </b>
+                    <span className="muted">{member.horoscope.verdict || "porutham"}</span>
+                  </div>
+                  <div className="bar">
+                    <i style={{ width: `${Math.round((score / maxScore) * 100)}%` }} />
+                  </div>
+                </>
+              ) : (
+                <p className="muted">
+                  {member.horoscope.message || "Add star and rasi on both profiles to see 10-Porutham compatibility."}
+                </p>
+              )}
+              <Link href={`/horoscope?member=${member.id}`} className="link">
                 See full horoscope match
               </Link>
             </div>

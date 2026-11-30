@@ -1,7 +1,11 @@
 "use client";
-// app/settings/page.tsx — account, privacy, notifications, blocked list, and profile visibility
-import { useState, type FormEvent } from "react";
+// app/settings/page.tsx — live account, privacy, notifications, blocked list, and profile visibility settings.
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { apiFetch, ApiError } from "@/lib/api";
+import type { BlockItem, UserSettings } from "@/lib/types";
+import { useAuth } from "../components/AuthProvider";
 import PageShell from "../components/PageShell";
 
 const Switch = ({
@@ -9,23 +13,41 @@ const Switch = ({
   hint,
   on,
   set,
+  disabled,
 }: {
   label: string;
   hint?: string;
   on: boolean;
   set: (v: boolean) => void;
+  disabled?: boolean;
 }) => (
   <label className="tgl">
     <span>
       <b>{label}</b>
       {hint && <small>{hint}</small>}
     </span>
-    <input type="checkbox" role="switch" checked={on} onChange={(e) => set(e.target.checked)} />
+    <input
+      type="checkbox"
+      role="switch"
+      checked={on}
+      disabled={disabled}
+      onChange={(e) => set(e.target.checked)}
+    />
   </label>
 );
 
-const CHANNELS = ["Email", "SMS", "WhatsApp"] as const;
-const TOPICS = ["Interests", "Messages", "Profile views", "Offers and news"];
+const DEFAULT_SETTINGS: UserSettings = {
+  showPhotoTo: "members",
+  showContactTo: "accepted_premium",
+  showOnlineStatus: true,
+  showLastSeen: true,
+  hideProfile: false,
+  notifyInterests: true,
+  notifyMessages: true,
+  notifyProfileViews: true,
+  notifyEmail: true,
+};
+
 const SECTIONS = [
   { id: "account", label: "Account & password" },
   { id: "privacy", label: "Privacy controls" },
@@ -35,7 +57,12 @@ const SECTIONS = [
 ] as const;
 
 export default function Settings() {
+  const router = useRouter();
+  const { user, loading: authLoading, logout } = useAuth();
+
   const [activeSection, setActiveSection] = useState<string>("account");
+  const [loading, setLoading] = useState(true);
+  const [loadErr, setLoadErr] = useState("");
   const [saved, setSaved] = useState("");
   const flash = (k: string) => {
     setSaved(k);
@@ -45,43 +72,147 @@ export default function Settings() {
   // Password
   const [pw, setPw] = useState({ cur: "", next: "", again: "" });
   const [pwErr, setPwErr] = useState("");
-  const changePw = (e: FormEvent) => {
+  const [pwBusy, setPwBusy] = useState(false);
+
+  // Settings (privacy, notifications, hideProfile)
+  const [settings, setSettings] = useState<UserSettings>(DEFAULT_SETTINGS);
+  const [settingsErr, setSettingsErr] = useState("");
+  const [savingPriv, setSavingPriv] = useState(false);
+  const [savingNotif, setSavingNotif] = useState(false);
+  const [savingHide, setSavingHide] = useState(false);
+
+  // Blocked members (loaded from GET /api/blocks)
+  const [blocked, setBlocked] = useState<BlockItem[]>([]);
+  const [blockErr, setBlockErr] = useState("");
+  const [unblockingId, setUnblockingId] = useState<string | null>(null);
+
+  // Danger zone (deactivate account)
+  const [confirm, setConfirm] = useState("");
+  const [deletePw, setDeletePw] = useState("");
+  const [deleteErr, setDeleteErr] = useState("");
+  const [deleting, setDeleting] = useState(false);
+
+  useEffect(() => {
+    if (!authLoading && !user) {
+      router.replace("/login");
+    }
+  }, [authLoading, user, router]);
+
+  const loadData = useCallback(async () => {
+    if (!user) return;
+    setLoading(true);
+    setLoadErr("");
+    try {
+      const [settingsRes, blocksRes] = await Promise.allSettled([
+        apiFetch<{ settings: UserSettings }>("/api/settings"),
+        apiFetch<{ blocks: BlockItem[] }>("/api/blocks"),
+      ]);
+      if (settingsRes.status === "fulfilled" && settingsRes.value.settings) {
+        setSettings(settingsRes.value.settings);
+      }
+      if (blocksRes.status === "fulfilled") {
+        setBlocked(blocksRes.value.blocks || []);
+      } else {
+        setBlockErr("Could not load blocked members.");
+      }
+    } catch (err) {
+      setLoadErr(err instanceof ApiError ? err.message : "Could not load settings.");
+    } finally {
+      setLoading(false);
+    }
+  }, [user]);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
+
+  const changePw = async (e: FormEvent) => {
     e.preventDefault();
     setPwErr("");
     if (pw.next.length < 8) return setPwErr("New password must be at least 8 characters.");
     if (pw.next !== pw.again) return setPwErr("The two new passwords do not match.");
     if (pw.next === pw.cur) return setPwErr("Choose a password you have not used here before.");
-    setPw({ cur: "", next: "", again: "" });
-    flash("pw"); // TODO: POST /api/account/password { current, next }
+
+    setPwBusy(true);
+    try {
+      await apiFetch("/api/auth/change-password", {
+        method: "POST",
+        body: { currentPassword: pw.cur, newPassword: pw.next },
+      });
+      setPw({ cur: "", next: "", again: "" });
+      flash("pw");
+    } catch (err) {
+      setPwErr(err instanceof ApiError ? err.message : "Could not change password.");
+    } finally {
+      setPwBusy(false);
+    }
   };
 
-  // Privacy
-  const [priv, setPriv] = useState({
-    photos: "All members",
-    phone: "Premium members after acceptance",
-    address: "Accepted matches only",
-    lastSeen: true,
-  });
+  const persistSettings = async (next: UserSettings, section: "priv" | "notif" | "hide") => {
+    setSettingsErr("");
+    if (section === "priv") setSavingPriv(true);
+    if (section === "notif") setSavingNotif(true);
+    if (section === "hide") setSavingHide(true);
+    try {
+      const res = await apiFetch<{ settings: UserSettings }>("/api/settings", {
+        method: "PUT",
+        body: next,
+      });
+      setSettings(res.settings);
+      flash(section);
+    } catch (err) {
+      setSettingsErr(err instanceof ApiError ? err.message : "Could not save settings.");
+    } finally {
+      setSavingPriv(false);
+      setSavingNotif(false);
+      setSavingHide(false);
+    }
+  };
 
-  // Notifications: topic -> [email, sms, whatsapp]
-  const [notif, setNotif] = useState<Record<string, boolean[]>>({
-    Interests: [true, true, false],
-    Messages: [true, false, false],
-    "Profile views": [true, false, false],
-    "Offers and news": [false, false, false],
-  });
-  const flip = (t: string, i: number) =>
-    setNotif((n) => ({ ...n, [t]: n[t].map((v, j) => (j === i ? !v : v)) }));
+  const handleUnblock = async (item: BlockItem) => {
+    setBlockErr("");
+    setUnblockingId(item.blockedId);
+    try {
+      await apiFetch(`/api/blocks/${encodeURIComponent(item.blockedId)}`, { method: "DELETE" });
+      setBlocked((prev) => prev.filter((x) => x.blockedId !== item.blockedId));
+    } catch (err) {
+      setBlockErr(err instanceof ApiError ? err.message : "Could not unblock member.");
+    } finally {
+      setUnblockingId(null);
+    }
+  };
 
-  // Blocked
-  const [blocked, setBlocked] = useState([
-    { id: "SM188021", name: "Hari N." },
-    { id: "SM190440", name: "Vishnu A." },
-  ]);
+  const handleToggleHide = async (hideProfile: boolean) => {
+    const next = { ...settings, hideProfile };
+    setSettings(next);
+    await persistSettings(next, "hide");
+  };
 
-  // Danger zone
-  const [hidden, setHidden] = useState(false);
-  const [confirm, setConfirm] = useState("");
+  const handleDeactivate = async () => {
+    setDeleteErr("");
+    if (confirm !== "DELETE" || !deletePw) return;
+    setDeleting(true);
+    try {
+      await apiFetch("/api/account/deactivate", {
+        method: "POST",
+        body: { password: deletePw },
+      });
+      await logout();
+      router.replace("/login");
+    } catch (err) {
+      setDeleteErr(err instanceof ApiError ? err.message : "Could not deactivate account.");
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  if (authLoading || !user) {
+    return (
+      <PageShell>
+        <p className="muted">Loading…</p>
+      </PageShell>
+    );
+  }
 
   return (
     <PageShell>
@@ -96,6 +227,17 @@ export default function Settings() {
           </Link>
         </div>
       </header>
+
+      {loadErr && (
+        <p className="err" role="alert" style={{ marginBottom: 14 }}>
+          {loadErr}
+        </p>
+      )}
+      {settingsErr && (
+        <p className="err" role="alert" style={{ marginBottom: 14 }}>
+          {settingsErr}
+        </p>
+      )}
 
       <div className="pg-split-set">
         {/* Left navigation rail */}
@@ -168,7 +310,9 @@ export default function Settings() {
                 </p>
               )}
               <div>
-                <button className="btn btn--solid btn--inline">Change password</button>
+                <button className="btn btn--solid btn--inline" disabled={pwBusy}>
+                  {pwBusy ? "Saving…" : "Change password"}
+                </button>
               </div>
             </form>
           </section>
@@ -179,32 +323,59 @@ export default function Settings() {
               <p>Control how much of your profile is visible to other members.</p>
             </div>
             <div className="two">
-              {(
-                [
-                  ["photos", "My photos", ["All members", "Accepted matches only"]],
-                  ["phone", "My phone number", ["Only me", "Premium members after acceptance"]],
-                  ["address", "House name and map link", ["Only me", "Accepted matches only"]],
-                ] as const
-              ).map(([k, l, opts]) => (
-                <label className="field" key={k}>
-                  <span>{l}</span>
-                  <select value={priv[k]} onChange={(e) => setPriv({ ...priv, [k]: e.target.value })}>
-                    {opts.map((o) => (
-                      <option key={o}>{o}</option>
-                    ))}
-                  </select>
-                </label>
-              ))}
+              <label className="field">
+                <span>My photos</span>
+                <select
+                  value={settings.showPhotoTo}
+                  onChange={(e) =>
+                    setSettings({
+                      ...settings,
+                      showPhotoTo: e.target.value as UserSettings["showPhotoTo"],
+                    })
+                  }
+                >
+                  <option value="everyone">Everyone</option>
+                  <option value="members">All members</option>
+                  <option value="accepted">Accepted matches only</option>
+                </select>
+              </label>
+              <label className="field">
+                <span>My contact details</span>
+                <select
+                  value={settings.showContactTo}
+                  onChange={(e) =>
+                    setSettings({
+                      ...settings,
+                      showContactTo: e.target.value as UserSettings["showContactTo"],
+                    })
+                  }
+                >
+                  <option value="accepted_premium">Premium members after acceptance</option>
+                  <option value="accepted">Accepted matches</option>
+                  <option value="none">Only me</option>
+                </select>
+              </label>
             </div>
+            <Switch
+              label="Show online status"
+              hint="Let matches see when you are currently online."
+              on={settings.showOnlineStatus}
+              set={(v) => setSettings({ ...settings, showOnlineStatus: v })}
+            />
             <Switch
               label="Show when I was last active"
               hint="Let matches know when you were recently online."
-              on={priv.lastSeen}
-              set={(v) => setPriv({ ...priv, lastSeen: v })}
+              on={settings.showLastSeen}
+              set={(v) => setSettings({ ...settings, showLastSeen: v })}
             />
             <div className="row">
-              <button className="btn btn--solid btn--inline" onClick={() => flash("priv")}>
-                Save privacy settings
+              <button
+                type="button"
+                className="btn btn--solid btn--inline"
+                disabled={savingPriv || loading}
+                onClick={() => persistSettings(settings, "priv")}
+              >
+                {savingPriv ? "Saving…" : "Save privacy settings"}
               </button>
               {saved === "priv" && (
                 <span className="okmsg" role="status">
@@ -217,42 +388,40 @@ export default function Settings() {
           <section className="card stack" id="notifications">
             <div className="pg-card-hd">
               <h2>Notifications</h2>
-              <p>Choose how you want to be notified for new activity.</p>
+              <p>Choose which activity alerts you want to receive.</p>
             </div>
-            <div className="tw">
-              <table className="mx">
-                <thead>
-                  <tr>
-                    <th scope="col">Tell me about</th>
-                    {CHANNELS.map((c) => (
-                      <th key={c} scope="col">
-                        {c}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {TOPICS.map((t) => (
-                    <tr key={t}>
-                      <td>{t}</td>
-                      {CHANNELS.map((c, i) => (
-                        <td key={c}>
-                          <input
-                            type="checkbox"
-                            aria-label={`${t} by ${c}`}
-                            checked={notif[t][i]}
-                            onChange={() => flip(t, i)}
-                          />
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <Switch
+              label="Interests"
+              hint="Notify me when someone sends or responds to an interest."
+              on={settings.notifyInterests}
+              set={(v) => setSettings({ ...settings, notifyInterests: v })}
+            />
+            <Switch
+              label="Messages"
+              hint="Notify me when I receive a new message."
+              on={settings.notifyMessages}
+              set={(v) => setSettings({ ...settings, notifyMessages: v })}
+            />
+            <Switch
+              label="Profile views"
+              hint="Notify me when a member views my profile."
+              on={settings.notifyProfileViews}
+              set={(v) => setSettings({ ...settings, notifyProfileViews: v })}
+            />
+            <Switch
+              label="Email alerts"
+              hint="Also send important activity updates to my email address."
+              on={settings.notifyEmail}
+              set={(v) => setSettings({ ...settings, notifyEmail: v })}
+            />
             <div className="row">
-              <button className="btn btn--solid btn--inline" onClick={() => flash("notif")}>
-                Save notification settings
+              <button
+                type="button"
+                className="btn btn--solid btn--inline"
+                disabled={savingNotif || loading}
+                onClick={() => persistSettings(settings, "notif")}
+              >
+                {savingNotif ? "Saving…" : "Save notification settings"}
               </button>
               {saved === "notif" && (
                 <span className="okmsg" role="status">
@@ -267,22 +436,34 @@ export default function Settings() {
               <h2>Blocked members</h2>
               <p>Blocked members cannot view your profile, send interests, or message you.</p>
             </div>
-            {blocked.length === 0 ? (
+            {blockErr && (
+              <p className="err" role="alert">
+                {blockErr}
+              </p>
+            )}
+            {loading ? (
+              <p className="muted" style={{ margin: 0 }}>
+                Loading blocked members…
+              </p>
+            ) : blocked.length === 0 ? (
               <p className="muted" style={{ margin: 0 }}>
                 You have not blocked anyone.
               </p>
             ) : (
               <ul className="list">
                 {blocked.map((b) => (
-                  <li key={b.id}>
+                  <li key={b.blockedId}>
                     <span>
-                      <b>{b.name}</b> <small className="muted">{b.id}</small>
+                      <b>{b.name}</b>{" "}
+                      <small className="muted">{b.profileCode || b.blockedId}</small>
                     </span>
                     <button
+                      type="button"
                       className="btn btn--outline btn--sm"
-                      onClick={() => setBlocked(blocked.filter((x) => x.id !== b.id))}
+                      disabled={unblockingId === b.blockedId}
+                      onClick={() => handleUnblock(b)}
                     >
-                      Unblock
+                      {unblockingId === b.blockedId ? "Unblocking…" : "Unblock"}
                     </button>
                   </li>
                 ))}
@@ -293,30 +474,50 @@ export default function Settings() {
           <section className="card stack danger" id="danger">
             <div className="pg-card-hd">
               <h2>Hide or delete profile</h2>
-              <p>Temporarily pause your profile or permanently remove your account.</p>
+              <p>Temporarily pause your profile or deactivate your account.</p>
             </div>
             <Switch
               label="Hide my profile"
               hint="Other members cannot find or see you. You can switch this off any time."
-              on={hidden}
-              set={setHidden}
+              on={settings.hideProfile}
+              disabled={savingHide || loading}
+              set={handleToggleHide}
             />
+            {saved === "hide" && (
+              <p className="okmsg" role="status" style={{ margin: 0 }}>
+                Profile visibility updated
+              </p>
+            )}
             <label className="field">
               <span>Delete my profile permanently</span>
               <small>
-                This removes your profile, photos, interests and messages. It cannot be undone. Type DELETE to confirm.
+                Type DELETE and enter your current password to confirm.
               </small>
               <input value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder="DELETE" />
             </label>
+            <label className="field">
+              <span>Current password</span>
+              <input
+                type="password"
+                autoComplete="current-password"
+                value={deletePw}
+                onChange={(e) => setDeletePw(e.target.value)}
+                placeholder="Enter your password to confirm"
+              />
+            </label>
+            {deleteErr && (
+              <p className="err" role="alert">
+                {deleteErr}
+              </p>
+            )}
             <div>
               <button
+                type="button"
                 className="btn btn--danger btn--inline"
-                disabled={confirm !== "DELETE"}
-                onClick={() => {
-                  /* TODO: DELETE /api/account, then sign out */
-                }}
+                disabled={confirm !== "DELETE" || !deletePw || deleting}
+                onClick={handleDeactivate}
               >
-                Delete my profile
+                {deleting ? "Deactivating…" : "Delete my profile"}
               </button>
             </div>
           </section>
